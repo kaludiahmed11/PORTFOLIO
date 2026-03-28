@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reach Crafter — We Craft Reach That Converts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --white: #ffffff;
+    --off-white: #e8e4dc;
+    --glow: #c8c0b0;
+    --charcoal: #111110;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.09);
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --muted: rgba(232,228,220,0.45);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: #0b0b0a;
+    color: var(--off-white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--white); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.08s ease, width 0.3s ease, height 0.3s ease, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed; width: 38px; height: 38px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s;
+  }
+  body.cursor-hover #cursor { width: 20px; height: 20px; }
+  body.cursor-hover #cursor-ring { width: 60px; height: 60px; opacity: 0.5; }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0; background: #0b0b0a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 9000; transition: opacity 0.8s ease;
+  }
+  #loader-logo {
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--white); letter-spacing: -0.02em;
+    opacity: 0; transform: translateY(20px);
+    animation: loaderIn 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  #loader-logo span { color: var(--glow); }
+  #loader-bar {
+    margin-top: 2rem; width: 160px; height: 1px;
+    background: rgba(255,255,255,0.12); overflow: hidden;
+  }
+  #loader-fill {
+    height: 100%; width: 0; background: var(--white);
+    animation: loaderBar 1.8s 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes loaderIn { to { opacity: 1; transform: translateY(0); } }
+  @keyframes loaderBar { to { width: 100%; } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(11,11,10,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 1rem 4rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .nav-logo {
+    font-family: var(--font-display); font-weight: 800; font-size: 1.15rem;
+    color: var(--white); text-decoration: none; letter-spacing: -0.01em;
+  }
+  .nav-logo span { color: var(--glow); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-body); font-size: 0.85rem; font-weight: 400;
+    color: var(--muted); text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    padding: 0.6rem 1.5rem; border: 1px solid var(--card-border);
+    border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+    color: var(--white); text-decoration: none; letter-spacing: 0.04em;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px); transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--white); color: #0b0b0a; border-color: transparent; }
+
+  /* ── SECTIONS ── */
+  section { position: relative; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 10rem 4rem 6rem; overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute; inset: 0; z-index: 0;
+  }
+  .hero-noise {
+    position: absolute; inset: 0; z-index: 1; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+  .hero-content {
+    position: relative; z-index: 2; max-width: 900px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 1.2rem; border: 1px solid var(--card-border);
+    border-radius: 100px; font-size: 0.78rem; font-weight: 400;
+    color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    margin-bottom: 2rem;
+    opacity: 0; transform: translateY(20px);
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--glow); display: block;
+    box-shadow: 0 0 8px var(--glow);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .hero-h1 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(3.2rem, 7.5vw, 7rem);
+    line-height: 1; letter-spacing: -0.04em; color: var(--white);
+    margin-bottom: 1.5rem;
+    opacity: 0; transform: translateY(40px);
+  }
+  .hero-h1 em { font-style: normal; color: var(--glow); }
+  .hero-tagline {
+    font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 300;
+    color: var(--muted); max-width: 480px; line-height: 1.6;
+    margin-bottom: 2.5rem;
+    opacity: 0; transform: translateY(30px);
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    opacity: 0; transform: translateY(30px);
+  }
+  .btn-primary {
+    padding: 0.9rem 2.2rem; background: var(--white); color: #0b0b0a;
+    border-radius: 100px; font-weight: 600; font-size: 0.9rem;
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: all 0.3s; border: 1px solid transparent;
+    box-shadow: 0 0 40px rgba(200,192,176,0.15);
+  }
+  .btn-primary:hover { background: var(--off-white); box-shadow: 0 0 60px rgba(200,192,176,0.3); transform: translateY(-2px); }
+  .btn-secondary {
+    padding: 0.9rem 2.2rem; background: transparent;
+    border: 1px solid var(--card-border); color: var(--off-white);
+    border-radius: 100px; font-weight: 400; font-size: 0.9rem;
+    text-decoration: none; letter-spacing: 0.02em; transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.3); color: var(--white); background: var(--glass-bg); }
+  .hero-scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeIn 1s 3.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 50px; background: linear-gradient(to bottom, var(--off-white), transparent);
+    animation: scrollLine 2s 3.5s infinite;
+  }
+  @keyframes scrollLine { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+  @keyframes fadeIn { to { opacity: 0.5; } }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%; overflow: hidden; padding: 1.5rem 4rem;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    display: flex; align-items: center; gap: 3rem;
+    white-space: nowrap;
+  }
+  .divider-track { display: flex; gap: 3rem; animation: ticker 25s linear infinite; }
+  .divider-item {
+    font-family: var(--font-display); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 1.2rem;
+  }
+  .divider-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--glow); flex-shrink: 0; }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── ABOUT ── */
+  #about { padding: 9rem 4rem; }
+  .about-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+  }
+  .about-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.8rem;
+  }
+  .about-label::before { content: ''; display: block; width: 30px; height: 1px; background: var(--glow); }
+  .about-h2 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2.2rem, 4vw, 3.5rem); line-height: 1.1;
+    letter-spacing: -0.03em; color: var(--white); margin-bottom: 1.5rem;
+  }
+  .about-p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: 1rem; }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem;
+  }
+  .stat-card {
+    padding: 1.5rem; border: 1px solid var(--card-border);
+    border-radius: 16px; background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-3px); }
+  .stat-num {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: 2.5rem; line-height: 1; color: var(--white);
+    letter-spacing: -0.04em;
+  }
+  .stat-num span { color: var(--glow); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; letter-spacing: 0.04em; }
+  .about-visual {
+    position: relative; border-radius: 24px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg); backdrop-filter: blur(10px);
+    overflow: hidden; aspect-ratio: 4/5;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-visual-inner {
+    position: relative; z-index: 1; text-align: center; padding: 2rem;
+  }
+  .about-glyph {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: 8rem; line-height: 1; color: rgba(255,255,255,0.06);
+    user-select: none; margin-bottom: 1rem;
+  }
+  .about-pill {
+    display: inline-block; padding: 0.5rem 1.2rem;
+    border: 1px solid var(--card-border); border-radius: 100px;
+    font-size: 0.8rem; color: var(--muted); margin: 0.3rem;
+    background: var(--glass-bg); backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+  .about-pill:hover { border-color: rgba(255,255,255,0.3); color: var(--white); }
+  .about-glow-orb {
+    position: absolute; width: 300px; height: 300px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(200,192,176,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* ── SERVICES ── */
+  #services { padding: 9rem 4rem; background: rgba(255,255,255,0.01); }
+  .section-header { text-align: center; margin-bottom: 5rem; }
+  .section-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 1rem; display: block;
+  }
+  .section-h2 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.1;
+    letter-spacing: -0.03em; color: var(--white);
+  }
+  .section-sub { color: var(--muted); margin-top: 1rem; font-size: 1rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .services-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;
+  }
+  .service-card {
+    padding: 2.5rem 2rem; border: 1px solid var(--card-border);
+    border-radius: 20px; background: var(--card-bg);
+    backdrop-filter: blur(10px); position: relative; overflow: hidden;
+    cursor: none; transition: border-color 0.4s, transform 0.4s;
+  }
+  .service-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(200,192,176,0.08) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-6px); }
+  .service-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    border: 1px solid var(--card-border); background: var(--glass-bg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem; font-size: 1.4rem;
+    transition: border-color 0.3s;
+  }
+  .service-card:hover .service-icon { border-color: rgba(255,255,255,0.3); }
+  .service-h3 {
+    font-family: var(--font-display); font-weight: 700; font-size: 1.2rem;
+    color: var(--white); margin-bottom: 0.8rem; letter-spacing: -0.01em;
+  }
+  .service-p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .service-tag {
+    font-size: 0.72rem; padding: 0.3rem 0.8rem;
+    border: 1px solid var(--card-border); border-radius: 100px;
+    color: var(--muted); letter-spacing: 0.04em;
+  }
+  .service-num {
+    position: absolute; top: 2rem; right: 2rem;
+    font-family: var(--font-display); font-weight: 800; font-size: 4rem;
+    color: rgba(255,255,255,0.04); line-height: 1; user-select: none;
+    letter-spacing: -0.04em;
+  }
+
+  /* ── PORTFOLIO ── */
+  #portfolio { padding: 9rem 4rem; }
+
+  /* category label row */
+  .port-cat-label {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+  }
+  .port-cat-left {}
+  .port-cat-tag {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 0.4rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .port-cat-tag::before { content: ''; display: block; width: 20px; height: 1px; background: var(--glow); }
+  .port-cat-title {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem); letter-spacing: -0.03em;
+    color: var(--white); line-height: 1.1;
+  }
+  .port-cat-count {
+    font-size: 0.78rem; color: var(--muted);
+    padding: 0.4rem 1rem; border: 1px solid var(--card-border); border-radius: 100px;
+  }
+  .port-section-divider {
+    width: 100%; height: 1px; background: var(--card-border); margin: 5rem 0;
+  }
+
+  /* ── REELS GRID ── */
+  .reels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .reel-card {
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.4s, transform 0.4s;
+    cursor: none;
+  }
+  .reel-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-6px); }
+  /* override Instagram's own iframe/blockquote margins */
+  .reel-card .instagram-media {
+    margin: 0 !important; min-width: unset !important;
+    width: 100% !important; border: none !important;
+    border-radius: 0 !important; background: transparent !important;
+  }
+  .reel-meta {
+    padding: 0.9rem 1.2rem; display: flex;
+    align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--card-border);
+  }
+  .reel-meta-tag { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); }
+  .reel-meta-link {
+    font-size: 0.72rem; color: var(--muted); text-decoration: none;
+    display: flex; align-items: center; gap: 0.3rem; transition: color 0.3s;
+  }
+  .reel-meta-link:hover { color: var(--white); }
+
+  /* ── UPLOADED VIDEOS ── */
+  .upload-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem;
+  }
+  .upload-card {
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.4s, transform 0.4s; cursor: none;
+  }
+  .upload-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-6px); }
+  .upload-card video { width: 100%; display: block; background: #000; aspect-ratio: 9/16; object-fit: cover; }
+  .upload-meta { padding: 1.1rem 1.4rem; border-top: 1px solid var(--card-border); }
+  .upload-meta-tag { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); }
+  .upload-meta-title {
+    font-family: var(--font-display); font-weight: 600; font-size: 1rem;
+    color: var(--white); margin-top: 0.2rem;
+  }
+  .upload-meta-desc { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ── YOUTUBE ── */
+  .yt-wrap { max-width: 820px; }
+  .yt-card {
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.4s, transform 0.4s;
+  }
+  .yt-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-5px); }
+  .yt-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
+  .yt-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .yt-meta { padding: 1.2rem 1.5rem; border-top: 1px solid var(--card-border); }
+  .yt-meta-tag { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #ff5555; margin-bottom: 0.3rem; }
+  .yt-meta-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--white); }
+  .yt-meta-desc { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ── MANAGED PAGE SHOWCASE ── */
+  .managed-card {
+    border-radius: 24px; border: 1px solid var(--card-border);
+    background: var(--card-bg); backdrop-filter: blur(10px);
+    overflow: hidden; transition: border-color 0.4s;
+  }
+  .managed-card:hover { border-color: rgba(255,255,255,0.2); }
+  .managed-top {
+    padding: 2.5rem 3rem;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 2.5rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .managed-live-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.35rem 1rem; border: 1px solid var(--card-border);
+    border-radius: 100px; font-size: 0.72rem; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 1rem; background: var(--glass-bg);
+  }
+  .managed-live-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #4ade80; box-shadow: 0 0 8px #4ade80; flex-shrink: 0;
+  }
+  .managed-name {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: -0.03em;
+    color: var(--white); margin-bottom: 0.6rem;
+  }
+  .managed-desc { color: var(--muted); font-size: 0.9rem; max-width: 400px; line-height: 1.7; }
+  .managed-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    margin-top: 1.2rem; padding: 0.6rem 1.4rem;
+    border: 1px solid var(--card-border); border-radius: 100px;
+    font-size: 0.82rem; color: var(--off-white); text-decoration: none;
+    transition: all 0.3s; background: var(--glass-bg);
+  }
+  .managed-link:hover { background: var(--white); color: #0b0b0a; border-color: transparent; }
+  .managed-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; align-items: center; }
+  .managed-stat-n {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: 2.2rem; color: var(--white); letter-spacing: -0.04em;
+  }
+  .managed-stat-n span { color: var(--glow); }
+  .managed-stat-l { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.1rem; }
+  .managed-bottom {
+    padding: 1.5rem 3rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .managed-tag {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 1rem; border: 1px solid var(--card-border); border-radius: 100px;
+    font-size: 0.75rem; color: var(--muted);
+  }
+  .managed-tag::before { content: '✓'; color: var(--glow); font-size: 0.72rem; }
+
+  /* ── METRICS STRIP ── */
+  .metrics-strip {
+    margin-top: 1.5rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem;
+  }
+  .metric-card {
+    padding: 1.5rem; border: 1px solid var(--card-border);
+    border-radius: 16px; background: var(--card-bg); text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .metric-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-3px); }
+  .metric-val {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: 2rem; color: var(--white); letter-spacing: -0.04em;
+  }
+  .metric-val span { color: var(--glow); }
+  .metric-lbl { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.3rem; }
+  .metric-delta { font-size: 0.72rem; color: #4ade80; margin-top: 0.2rem; }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { padding: 9rem 4rem; background: rgba(255,255,255,0.01); }
+  .testimonials-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;
+  }
+  .testi-card {
+    padding: 2rem 2rem 1.5rem; border: 1px solid var(--card-border);
+    border-radius: 20px; background: var(--card-bg);
+    backdrop-filter: blur(10px); transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+  }
+  .testi-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-4px); }
+  .testi-stars { display: flex; gap: 3px; margin-bottom: 1.2rem; }
+  .testi-star { width: 14px; height: 14px; color: var(--glow); font-size: 14px; }
+  .testi-quote {
+    font-size: 0.95rem; color: var(--off-white); line-height: 1.75;
+    margin-bottom: 1.5rem; font-weight: 300; font-style: italic;
+  }
+  .testi-quote::before { content: '\201C'; font-size: 2rem; color: var(--glow); line-height: 0; vertical-align: -0.5rem; margin-right: 0.2rem; }
+  .testi-author { display: flex; align-items: center; gap: 0.8rem; }
+  .testi-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--glow);
+  }
+  .testi-name { font-weight: 500; font-size: 0.9rem; color: var(--white); }
+  .testi-role { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  #contact { padding: 9rem 4rem 6rem; }
+  .contact-inner {
+    max-width: 900px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: start;
+  }
+  .contact-info-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.8rem;
+  }
+  .contact-info-label::before { content: ''; width: 30px; height: 1px; background: var(--glow); display: block; }
+  .contact-h2 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -0.03em;
+    color: var(--white); margin-bottom: 1.2rem;
+  }
+  .contact-p { color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+  .contact-ctas { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-cta-btn {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 1rem 1.5rem; border: 1px solid var(--card-border);
+    border-radius: 14px; background: var(--card-bg); color: var(--off-white);
+    text-decoration: none; font-size: 0.9rem; transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .contact-cta-btn:hover { border-color: rgba(255,255,255,0.25); color: var(--white); background: var(--glass-bg); transform: translateX(4px); }
+  .contact-cta-icon { font-size: 1.2rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .form-input, .form-textarea {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 0.9rem 1.2rem; color: var(--white);
+    font-family: var(--font-body); font-size: 0.95rem; font-weight: 300;
+    outline: none; transition: border-color 0.3s, background 0.3s;
+    backdrop-filter: blur(10px); resize: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: rgba(255,255,255,0.3); background: var(--glass-bg); }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(232,228,220,0.25); }
+  .form-textarea { height: 140px; }
+  .form-submit {
+    padding: 1rem 2rem; background: var(--white); color: #0b0b0a;
+    border: none; border-radius: 100px; font-family: var(--font-body);
+    font-weight: 600; font-size: 0.9rem; cursor: none; transition: all 0.3s;
+    letter-spacing: 0.02em;
+  }
+  .form-submit:hover { background: var(--off-white); box-shadow: 0 0 40px rgba(200,192,176,0.2); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 4rem; border-top: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+  }
+  .footer-logo { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: var(--white); }
+  .footer-logo span { color: var(--glow); }
+  .footer-copy { font-size: 0.8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--white); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    nav.scrolled { padding: 0.9rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 7rem 1.5rem 5rem; }
+    #about, #services, #portfolio, #testimonials, #contact { padding: 6rem 1.5rem; }
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { aspect-ratio: 4/3; }
+    .reels-grid { grid-template-columns: 1fr; }
+    .upload-grid { grid-template-columns: 1fr; }
+    .managed-top { padding: 1.5rem; flex-direction: column; }
+    .managed-bottom { padding: 1.2rem 1.5rem; }
+    .metrics-strip { grid-template-columns: 1fr 1fr; }
+    .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+    body { cursor: auto; }
+    #cursor, #cursor-ring { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .hero-h1 { font-size: 2.8rem; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .divider { padding: 1.2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div id="loader-logo">The <span>Reach</span> Crafter</div>
+  <div id="loader-bar"><div id="loader-fill"></div></div>
+</div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">The <span>Reach</span> Crafter</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Let's Talk</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Social Media · Content · Video</div>
+    <h1 class="hero-h1">We Craft <em>Reach</em><br>That Converts</h1>
+    <p class="hero-tagline">Premium social media management, content creation, and video editing that builds brands people actually care about.</p>
+    <div class="hero-actions">
+      <a href="#portfolio" class="btn-primary">View Our Work</a>
+      <a href="#contact" class="btn-secondary">Start a Project</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Ticker Divider -->
+<div class="divider">
+  <div class="divider-track" id="ticker">
+    <span class="divider-item"><span class="divider-dot"></span>Social Media Management</span>
+    <span class="divider-item"><span class="divider-dot"></span>Video Editing</span>
+    <span class="divider-item"><span class="divider-dot"></span>Content Strategy</span>
+    <span class="divider-item"><span class="divider-dot"></span>Brand Growth</span>
+    <span class="divider-item"><span class="divider-dot"></span>Reels & Shorts</span>
+    <span class="divider-item"><span class="divider-dot"></span>Community Building</span>
+    <span class="divider-item"><span class="divider-dot"></span>Analytics & Insights</span>
+    <span class="divider-item"><span class="divider-dot"></span>Social Media Management</span>
+    <span class="divider-item"><span class="divider-dot"></span>Video Editing</span>
+    <span class="divider-item"><span class="divider-dot"></span>Content Strategy</span>
+    <span class="divider-item"><span class="divider-dot"></span>Brand Growth</span>
+    <span class="divider-item"><span class="divider-dot"></span>Reels & Shorts</span>
+    <span class="divider-item"><span class="divider-dot"></span>Community Building</span>
+    <span class="divider-item"><span class="divider-dot"></span>Analytics & Insights</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="about-inner">
+    <div class="reveal">
+      <div class="about-label">Our Story</div>
+      <h2 class="about-h2">Built for brands that dare to grow.</h2>
+      <p class="about-p">The Reach Crafter was born from one simple belief — great content should do more than look good. It should move people, build trust, and drive action.</p>
+      <p class="about-p">We blend sharp strategy with cinematic content creation and data-driven social management to turn your online presence into your most powerful sales channel.</p>
+      <div class="about-stats">
+        <div class="stat-card reveal">
+          <div class="stat-num">50<span>+</span></div>
+          <div class="stat-label">Brands Elevated</div>
+        </div>
+        <div class="stat-card reveal">
+          <div class="stat-num">2M<span>+</span></div>
+          <div class="stat-label">Views Generated</div>
+        </div>
+        <div class="stat-card reveal">
+          <div class="stat-num">98<span>%</span></div>
+          <div class="stat-label">Client Retention</div>
+        </div>
+        <div class="stat-card reveal">
+          <div class="stat-num">3<span>x</span></div>
+          <div class="stat-label">Avg. Engagement Lift</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="about-glow-orb"></div>
+      <div class="about-visual-inner">
+        <div class="about-glyph">RC</div>
+        <div>
+          <span class="about-pill">Instagram</span>
+          <span class="about-pill">YouTube</span>
+          <span class="about-pill">Reels</span>
+          <span class="about-pill">LinkedIn</span>
+          <span class="about-pill">TikTok</span>
+          <span class="about-pill">X / Twitter</span>
+          <span class="about-pill">Shorts</span>
+          <span class="about-pill">Threads</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="section-header reveal">
+    <span class="section-label">What We Do</span>
+    <h2 class="section-h2">Services built for impact</h2>
+    <p class="section-sub">Every service is crafted to move the needle — not just fill a feed.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal" data-index="0">
+      <span class="service-num">01</span>
+      <div class="service-icon">📱</div>
+      <h3 class="service-h3">Social Media Management</h3>
+      <p class="service-p">Full-stack management of your social presence — from strategy and scheduling to engagement and analytics. We become your in-house social team.</p>
+      <div class="service-tags">
+        <span class="service-tag">Content Calendar</span>
+        <span class="service-tag">Scheduling</span>
+        <span class="service-tag">Community</span>
+        <span class="service-tag">Analytics</span>
+      </div>
+    </div>
+    <div class="service-card reveal" data-index="1">
+      <span class="service-num">02</span>
+      <div class="service-icon">🎬</div>
+      <h3 class="service-h3">Video Editing</h3>
+      <p class="service-p">Cinematic edits that stop the scroll. From Reels and YouTube Shorts to long-form content, we craft videos your audience can't look away from.</p>
+      <div class="service-tags">
+        <span class="service-tag">Reels</span>
+        <span class="service-tag">Shorts</span>
+        <span class="service-tag">Color Grade</span>
+        <span class="service-tag">Motion Graphics</span>
+      </div>
+    </div>
+    <div class="service-card reveal" data-index="2">
+      <span class="service-num">03</span>
+      <div class="service-icon">✍️</div>
+      <h3 class="service-h3">Content Creation</h3>
+      <p class="service-p">Original, on-brand content that tells your story. Captions, carousels, graphics, and creative direction — all built around your unique voice.</p>
+      <div class="service-tags">
+        <span class="service-tag">Copywriting</span>
+        <span class="service-tag">Carousels</span>
+        <span class="service-tag">Graphic Design</span>
+        <span class="service-tag">Brand Voice</span>
+      </div>
+    </div>
+    <div class="service-card reveal" data-index="3">
+      <span class="service-num">04</span>
+      <div class="service-icon">📊</div>
+      <h3 class="service-h3">Content Strategy</h3>
+      <p class="service-p">Data-backed roadmaps for growth. We audit, research, plan, and execute strategies that align your content with real business outcomes.</p>
+      <div class="service-tags">
+        <span class="service-tag">Audit</span>
+        <span class="service-tag">Competitor Research</span>
+        <span class="service-tag">Growth Plan</span>
+        <span class="service-tag">Reporting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section id="portfolio">
+
+  <div class="section-header reveal">
+    <span class="section-label">Selected Work</span>
+    <h2 class="section-h2">Crafted with intention</h2>
+    <p class="section-sub">Real content, real results — a curated look at what we build.</p>
+  </div>
+
+  <!-- ── CAT 01: INSTAGRAM REELS ── -->
+  <div class="port-cat-label reveal">
+    <div class="port-cat-left">
+      <div class="port-cat-tag">Category 01</div>
+      <div class="port-cat-title">Reels & Short-Form Content</div>
+    </div>
+    <span class="port-cat-count">11 pieces</span>
+  </div>
+
+  <div class="reels-grid">
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DTxdiUjD1hd/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Reel</span>
+        <a href="https://www.instagram.com/p/DTxdiUjD1hd/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DTUl90AD846/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Reel</span>
+        <a href="https://www.instagram.com/reel/DTUl90AD846/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DRM1AC-jBbT/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DRM1AC-jBbT/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DRSDeV4kxRb/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DRSDeV4kxRb/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DTQhtUHCjcA/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DTQhtUHCjcA/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR2NSpuCGKS/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DR2NSpuCGKS/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DTuureMDdzy/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Reel</span>
+        <a href="https://www.instagram.com/reel/DTuureMDdzy/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DT8NtzbDUYW/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Reel</span>
+        <a href="https://www.instagram.com/reel/DT8NtzbDUYW/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DUddUKljFLW/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DUddUKljFLW/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DS-jtVPjLed/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DS-jtVPjLed/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+    <div class="reel-card reveal">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DU81zXgjA02/" data-instgrm-version="14" style="background:#111110;border:none;margin:0;padding:0;width:100%;"></blockquote>
+      <div class="reel-meta">
+        <span class="reel-meta-tag">✦ Instagram Post</span>
+        <a href="https://www.instagram.com/p/DU81zXgjA02/" target="_blank" class="reel-meta-link">View ↗</a>
+      </div>
+    </div>
+
+  </div><!-- /reels-grid -->
+
+  <div class="port-section-divider"></div>
+
+  <!-- ── CAT 02: UPLOADED VIDEOS ── -->
+  <div class="port-cat-label reveal">
+    <div class="port-cat-left">
+      <div class="port-cat-tag">Category 02</div>
+      <div class="port-cat-title">Behind-the-Edit — Raw Showcase</div>
+    </div>
+    <span class="port-cat-count">2 pieces</span>
+  </div>
+
+  <div class="upload-grid">
+    <div class="upload-card reveal">
+      <video src="video1.mp4" controls playsinline preload="metadata"></video>
+      <div class="upload-meta">
+        <div class="upload-meta-tag">✦ Video Edit · Short-Form</div>
+        <div class="upload-meta-title">Client Edit — Showcase Reel 01</div>
+        <div class="upload-meta-desc">Cinematic short-form edit crafted for maximum retention and scroll-stopping impact.</div>
+      </div>
+    </div>
+    <div class="upload-card reveal">
+      <video src="video2.mp4" controls playsinline preload="metadata"></video>
+      <div class="upload-meta">
+        <div class="upload-meta-tag">✦ Video Edit · Short-Form</div>
+        <div class="upload-meta-title">Client Edit — Showcase Reel 02</div>
+        <div class="upload-meta-desc">Precision-cut with motion graphics, color grading, and audio sync for peak engagement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="port-section-divider"></div>
+
+  <!-- ── CAT 03: YOUTUBE ── -->
+  <div class="port-cat-label reveal">
+    <div class="port-cat-left">
+      <div class="port-cat-tag">Category 03</div>
+      <div class="port-cat-title">Long-Form Video Production</div>
+    </div>
+    <span class="port-cat-count">1 piece</span>
+  </div>
+
+  <div class="yt-wrap">
+    <div class="yt-card reveal">
+      <div class="yt-embed">
+        <iframe src="https://www.youtube.com/embed/PnOx7OZU79M" title="YouTube Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="yt-meta">
+        <div class="yt-meta-tag">▶ YouTube · Long-Form</div>
+        <div class="yt-meta-title">Full Production — YouTube Video Edit</div>
+        <div class="yt-meta-desc">End-to-end video production: editing, color grade, and optimization for maximum watch time.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="port-section-divider"></div>
+
+  <!-- ── CAT 04: MANAGED PAGE ── -->
+  <div class="port-cat-label reveal">
+    <div class="port-cat-left">
+      <div class="port-cat-tag">Category 04</div>
+      <div class="port-cat-title">Page Management & Growth</div>
+    </div>
+    <span class="port-cat-count">Featured Client</span>
+  </div>
+
+  <div class="managed-card reveal">
+    <div class="managed-top">
+      <div>
+        <div class="managed-live-badge">Actively Managed</div>
+        <div class="managed-name">YES Academy</div>
+        <div class="managed-desc">One of India's leading competitive exam coaching platforms. We manage their full Instagram presence — content, growth strategy, scheduling, and community.</div>
+        <a href="https://www.instagram.com/yesacademyofficial/" target="_blank" class="managed-link">
+          Visit @yesacademyofficial ↗
+        </a>
+      </div>
+      <div class="managed-stats">
+        <div>
+          <div class="managed-stat-n">3<span>×</span></div>
+          <div class="managed-stat-l">Engagement Lift</div>
+        </div>
+        <div>
+          <div class="managed-stat-n">100<span>K+</span></div>
+          <div class="managed-stat-l">Followers</div>
+        </div>
+        <div>
+          <div class="managed-stat-n">#<span>1</span></div>
+          <div class="managed-stat-l">Niche Authority</div>
+        </div>
+      </div>
+    </div>
+    <div class="managed-bottom">
+      <span class="managed-tag">Content Calendar</span>
+      <span class="managed-tag">Reel Strategy</span>
+      <span class="managed-tag">Community Management</span>
+      <span class="managed-tag">Analytics & Reporting</span>
+      <span class="managed-tag">Caption Writing</span>
+      <span class="managed-tag">Growth Strategy</span>
+    </div>
+  </div>
+
+  <div class="metrics-strip">
+    <div class="metric-card reveal">
+      <div class="metric-val"><span>↑</span> 3×</div>
+      <div class="metric-lbl">Avg. Engagement</div>
+      <div class="metric-delta">▲ vs. before management</div>
+    </div>
+    <div class="metric-card reveal">
+      <div class="metric-val">100<span>K+</span></div>
+      <div class="metric-lbl">Followers</div>
+      <div class="metric-delta">▲ active community</div>
+    </div>
+    <div class="metric-card reveal">
+      <div class="metric-val">50<span>+</span></div>
+      <div class="metric-lbl">Posts / Month</div>
+      <div class="metric-delta">▲ consistent cadence</div>
+    </div>
+    <div class="metric-card reveal">
+      <div class="metric-val"><span>#1</span></div>
+      <div class="metric-lbl">Niche Authority</div>
+      <div class="metric-delta">▲ competitive exams</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- Instagram Embed Script -->
+<script async src="//www.instagram.com/embed.js"></script>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="section-header reveal">
+    <span class="section-label">Client Love</span>
+    <h2 class="section-h2">What our clients say</h2>
+    <p class="section-sub">Real results, real feedback — from brands that trusted us to grow.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">The Reach Crafter completely transformed our social presence. Our engagement tripled in the first 60 days. The content quality is exceptional — it actually feels premium.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">AK</div>
+        <div>
+          <div class="testi-name">Arjun Kapoor</div>
+          <div class="testi-role">Founder, StyleHouse Co.</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">Working with them felt like having an entire creative studio on call. The videos they produced stopped our scroll rate dead — and our sales followed.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">PS</div>
+        <div>
+          <div class="testi-name">Priya Shah</div>
+          <div class="testi-role">CEO, Luminary Skincare</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">Their content strategy uncovered opportunities we'd been missing for years. Within one quarter, we had our best-ever organic reach with zero ad spend.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">RV</div>
+        <div>
+          <div class="testi-name">Rohan Verma</div>
+          <div class="testi-role">Marketing Head, TechFlow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="contact-info-label">Get In Touch</div>
+      <h2 class="contact-h2">Ready to craft your reach?</h2>
+      <p class="contact-p">Let's build something together. Whether you need a full social strategy or just want sharper content — we'd love to hear from you.</p>
+      <div class="contact-ctas">
+        <a href="https://wa.me/919999999999" class="contact-cta-btn" target="_blank">
+          <span class="contact-cta-icon">💬</span>
+          <span>Chat on WhatsApp</span>
+        </a>
+        <a href="/cdn-cgi/l/email-protection#472f222b2b2807332f22352226242f243526213322356924282a" class="contact-cta-btn">
+          <span class="contact-cta-icon">✉️</span>
+          <span><span class="__cf_email__" data-cfemail="3d55585151527d4955584f585c5e555e4f5c5b49584f135e5250">[email&#160;protected]</span></span>
+        </a>
+      </div>
+    </div>
+    <form class="contact-form reveal" onsubmit="handleSubmit(event)">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-input" placeholder="Your name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service Needed</label>
+        <input type="text" class="form-input" placeholder="e.g. Social Media Management">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell us about your brand</label>
+        <textarea class="form-textarea" placeholder="What's your goal? What challenge are you facing?"></textarea>
+      </div>
+      <button type="submit" class="form-submit">Send Message →</button>
+    </form>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">The <span>Reach</span> Crafter</div>
+  <div class="footer-copy">© 2025 The Reach Crafter. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ── THREE.JS HERO 3D PARTICLE FIELD ── */
+(function initThree() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 6;
+
+  /* Particle geometry */
+  const COUNT = 1800;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(COUNT * 3);
+  const sizes = new Float32Array(COUNT);
+  const speeds = new Float32Array(COUNT);
+
+  for (let i = 0; i < COUNT; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 18;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+    sizes[i] = Math.random() * 2.5 + 0.5;
+    speeds[i] = Math.random() * 0.3 + 0.1;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+    },
+    vertexShader: `
+      attribute float size;
+      uniform float uTime;
+      uniform vec2 uMouse;
+      void main() {
+        vec3 pos = position;
+        float wave = sin(pos.x * 0.4 + uTime * 0.6) * 0.3
+                   + cos(pos.y * 0.3 + uTime * 0.4) * 0.2;
+        pos.z += wave;
+        float dx = pos.x * 0.05 - uMouse.x * 2.0;
+        float dy = pos.y * 0.05 - uMouse.y * 2.0;
+        float dist = sqrt(dx*dx + dy*dy);
+        pos.z += exp(-dist * 1.5) * 0.5;
+        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = size * (280.0 / -mvPos.z);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      void main() {
+        float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        float alpha = (0.5 - d) * 2.0;
+        alpha = pow(alpha, 1.8) * 0.65;
+        gl_FragColor = vec4(0.88, 0.84, 0.78, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  /* Floating ring */
+  const ringGeo = new THREE.TorusGeometry(2.5, 0.008, 8, 120);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc8c0b0, transparent: true, opacity: 0.12 });
+  const ring1 = new THREE.Mesh(ringGeo, ringMat);
+  ring1.rotation.x = Math.PI * 0.3;
+  scene.add(ring1);
+
+  const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xc8c0b0, transparent: true, opacity: 0.07 });
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.005, 8, 120), ring2Mat);
+  ring2.rotation.x = Math.PI * 0.15;
+  ring2.rotation.z = Math.PI * 0.1;
+  scene.add(ring2);
+
+  let mouseX = 0, mouseY = 0;
+  let targetX = 0, targetY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let animFrame;
+  function animate(t) {
+    animFrame = requestAnimationFrame(animate);
+    const time = t * 0.001;
+    targetX += (mouseX - targetX) * 0.04;
+    targetY += (mouseY - targetY) * 0.04;
+    mat.uniforms.uTime.value = time;
+    mat.uniforms.uMouse.value.set(targetX, targetY);
+    points.rotation.y = time * 0.04 + targetX * 0.15;
+    points.rotation.x = targetY * 0.1;
+    ring1.rotation.z = time * 0.08;
+    ring2.rotation.z = -time * 0.05;
+    ring1.rotation.y = time * 0.03;
+    renderer.render(scene, camera);
+  }
+  animate(0);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ── GSAP ── */
+gsap.registerPlugin(ScrollTrigger);
+
+/* Loader out */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('loader').style.display = 'none';
+      revealHero();
+    }, 800);
+  }, 2000);
+});
+
+function revealHero() {
+  gsap.to('.hero-badge', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.1 });
+  gsap.to('.hero-h1', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 0.3 });
+  gsap.to('.hero-tagline', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.5 });
+  gsap.to('.hero-actions', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.7 });
+}
+
+/* Scroll reveals */
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  gsap.to(el, {
+    opacity: 1, y: 0, duration: 0.9,
+    ease: 'power3.out',
+    delay: (i % 4) * 0.08,
+    scrollTrigger: {
+      trigger: el, start: 'top 88%', once: true,
+    }
+  });
+});
+
+/* Nav scroll effect */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let cx = -100, cy = -100, rx = -100, ry = -100;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+(function animCursor() {
+  requestAnimationFrame(animCursor);
+  rx += (cx - rx) * 0.12;
+  ry += (cy - ry) * 0.12;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+})();
+document.querySelectorAll('a, button, .service-card, .reel-card, .upload-card, .yt-card, .managed-card, .metric-card, .testi-card, .stat-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+/* ── SERVICE CARD MOUSE GRADIENT ── */
+document.querySelectorAll('.service-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%';
+    const y = ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%';
+    card.style.setProperty('--mx', x);
+    card.style.setProperty('--my', y);
+  });
+});
+
+/* ── INSTAGRAM REINIT ── */
+window.addEventListener('load', () => {
+  setTimeout(() => { if (window.instgrm) window.instgrm.Embeds.process(); }, 1500);
+});
+
+/* ── FORM ── */
+function handleSubmit(e) {
+  e.preventDefault();
